@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- La CSP lleva el sha256 del script de abajo: si se cambia el script, hay que recalcularlo. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ce8uO+VqtYcEDOG4qkdkadSttPVgQgxu24ZOcAA9SUU='; style-src 'unsafe-inline'; connect-src https://zzqgjokescjxbluhkxiz.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Trazio">
+  <title>Trazio · Copia en la nube</title>
+  <style>
+    :root {
+      --fondo: #f2f3ee;
+      --tarjeta: #ffffff;
+      --hundido: #f6f7f2;
+      --borde: #e1e3da;
+      --texto: #111318;
+      --suave: #5b606a;
+      --tenue: #8a8f98;
+      --tinta: #111318;
+      --tinta-texto: #f4f6f0;
+      --tinta-suave: #a7adb8;
+      --lima: #c6f135;
+      --lima-oscura: #4d6b00;
+      --lima-fondo: #eef8cc;
+      --rojo: #b3261e;
+      --rojo-fondo: #fbe8e6;
+      --ambar: #8a5a00;
+      --ambar-fondo: #fcefd2;
+      --verde: #2e7d4f;
+      --verde-fondo: #e1f2e7;
+      --azul: #2f5d9a;
+      --azul-fondo: #e4ecf7;
+      --sombra: 0 1px 2px rgba(17, 19, 24, .05), 0 6px 20px rgba(17, 19, 24, .05);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fondo: #0b0c0f;
+        --tarjeta: #16181d;
+        --hundido: #1c1f25;
+        --borde: #272b33;
+        --texto: #eceef1;
+        --suave: #a2a8b3;
+        --tenue: #737a86;
+        --tinta: #16181d;
+        --tinta-texto: #f4f6f0;
+        --tinta-suave: #9aa1ad;
+        --lima-oscura: #c6f135;
+        --lima-fondo: #263108;
+        --rojo: #ff8a80;
+        --rojo-fondo: #3a1714;
+        --ambar: #f2c063;
+        --ambar-fondo: #33270c;
+        --verde: #7fd39d;
+        --verde-fondo: #12301f;
+        --azul: #9cbcf0;
+        --azul-fondo: #172338;
+        --sombra: none;
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    main {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 0 16px calc(104px + env(safe-area-inset-bottom));
+    }
+    main.sin-pestanas { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+
+    /* Cabecera */
+    .cabecera {
+      background: var(--tinta);
+      color: var(--tinta-texto);
+      margin: 0 -16px;
+      padding: calc(18px + env(safe-area-inset-top)) 20px 22px;
+      border-radius: 0 0 26px 26px;
+    }
+    @media (prefers-color-scheme: dark) { .cabecera { border-bottom: 1px solid var(--borde); } }
+    .cab-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .marca { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: .02em; font-size: 15px; }
+    .marca i { width: 10px; height: 10px; border-radius: 3px; background: var(--lima); display: block; transform: rotate(45deg); }
+    .sello {
+      font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--tinta-suave); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 4px 10px;
+    }
+    .cabecera h1 { margin: 18px 0 0; font-size: 28px; line-height: 1.12; letter-spacing: -.015em; overflow-wrap: anywhere; }
+    .cabecera .bajada { margin: 8px 0 0; color: var(--tinta-suave); font-size: 15px; }
+    .frescura { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--tinta-suave); }
+    .frescura .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--lima); flex: none; box-shadow: 0 0 0 4px rgba(198, 241, 53, .16); }
+    .frescura.vieja .punto { background: #f2c063; box-shadow: 0 0 0 4px rgba(242, 192, 99, .18); }
+
+    .aviso {
+      margin: 14px 0 0; padding: 12px 14px; border-radius: 14px;
+      background: var(--ambar-fondo); color: var(--ambar); font-weight: 600; font-size: 15px;
+    }
+    .aviso.error { background: var(--rojo-fondo); color: var(--rojo); }
+    .aviso.info { background: var(--azul-fondo); color: var(--azul); }
+
+    /* Tarjetas */
+    .tarjeta {
+      background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 20px;
+      padding: 18px; margin-top: 14px; box-shadow: var(--sombra);
+    }
+    .titulo-seccion {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      margin: 24px 4px 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--suave);
+    }
+    .titulo-seccion span { font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 14px; color: var(--tenue); }
+    .etiqueta { margin: 0 0 6px; font-size: 13px; color: var(--suave); font-weight: 600; }
+    .grande { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+    .grande.largo { font-size: 23px; }
+    .grande.muy-largo { font-size: 19px; }
+    .mediano { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .nota { margin: 6px 0 0; color: var(--suave); font-size: 14px; }
+    .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .dos .tarjeta { margin-top: 0; padding: 14px 16px; }
+    .destacada { background: var(--tinta); color: var(--tinta-texto); border-color: var(--tinta); }
+    .destacada .etiqueta { color: var(--tinta-suave); }
+    .destacada .grande { color: var(--lima); }
+    @media (prefers-color-scheme: dark) { .destacada { border-color: var(--borde); background: var(--hundido); } }
+
+    .filas { margin: 0; padding: 0; list-style: none; }
+    .fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--borde); }
+    .fila:first-child { border-top: 0; padding-top: 2px; }
+    .fila > span { color: var(--suave); }
+    .fila > strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .fila.cero > strong { color: var(--tenue); font-weight: 600; }
+    .fila.total > span { color: var(--texto); font-weight: 800; }
+    .fila.total > strong { font-size: 19px; }
+    .fila.sub > span { padding-left: 14px; font-size: 14px; }
+    .fila.sub > strong { font-size: 14px; font-weight: 600; color: var(--suave); }
+
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .chip.verde { background: var(--verde-fondo); color: var(--verde); }
+    .chip.rojo { background: var(--rojo-fondo); color: var(--rojo); }
+    .chip.ambar { background: var(--ambar-fondo); color: var(--ambar); }
+    .chip.azul { background: var(--azul-fondo); color: var(--azul); }
+    .chip.gris { background: var(--hundido); color: var(--suave); }
+    .chip.lima { background: var(--lima-fondo); color: var(--lima-oscura); }
+
+    /* Listas */
+    .lista { margin-top: 10px; display: grid; gap: 8px; }
+    .item {
+      display: block; width: 100%; text-align: left; background: var(--tarjeta); border: 1px solid var(--borde);
+      border-radius: 16px; padding: 13px 14px; box-shadow: var(--sombra);
+    }
+    button.item:active { transform: scale(.995); }
+    .item-fila { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .item-titulo { font-weight: 700; overflow-wrap: anywhere; }
+    .item-sub { margin-top: 2px; color: var(--suave); font-size: 14px; overflow-wrap: anywhere; }
+    .item-monto { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+    .item-monto small { display: block; font-weight: 600; font-size: 13px; color: var(--suave); }
+    .item.anulada .item-titulo, .item.anulada .item-monto { text-decoration: line-through; color: var(--tenue); }
+    .detalle { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--borde); }
+    .detalle .fila { padding: 7px 0; font-size: 15px; }
+    .detalle .fila:first-child { padding-top: 0; }
+    .problema { margin: 6px 0 0; color: var(--suave); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .abierto .problema { -webkit-line-clamp: unset; display: block; }
+    .dia {
+      display: flex; justify-content: space-between; gap: 10px; margin: 18px 4px 2px;
+      font-size: 14px; font-weight: 800; color: var(--texto);
+    }
+    .dia span { color: var(--suave); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .vacio { margin-top: 12px; padding: 22px 18px; text-align: center; color: var(--suave); border: 1px dashed var(--borde); border-radius: 16px; }
+    .mas { margin-top: 12px; width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--borde); background: var(--tarjeta); font-weight: 700; }
+    .wa { display: inline-flex; align-items: center; gap: 6px; color: var(--verde); font-weight: 700; text-decoration: none; }
+
+    /* Buscador y filtros */
+    .buscador { position: sticky; top: 0; z-index: 3; margin: 0 -16px; padding: 12px 16px 8px; background: var(--fondo); }
+    .buscador input {
+      width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--borde); background: var(--tarjeta);
+      padding: 0 14px; font-size: 16px; outline: none;
+    }
+    .buscador input:focus { border-color: var(--texto); }
+    .filtros { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; scrollbar-width: none; }
+    .filtros::-webkit-scrollbar { display: none; }
+    .filtro {
+      flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde);
+      background: var(--tarjeta); font-size: 14px; font-weight: 700; color: var(--suave);
+    }
+    .filtro[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: var(--fondo); }
+
+    /* Entrar */
+    .formulario { display: grid; gap: 14px; }
+    .campo { display: grid; gap: 6px; }
+    .campo label { font-size: 14px; font-weight: 700; color: var(--suave); }
+    .campo input[type="text"], .campo input[type="password"] {
+      width: 100%; min-height: 52px; border-radius: 14px; border: 1px solid var(--borde); background: var(--hundido);
+      padding: 0 14px; font-size: 17px; outline: none;
+    }
+    .campo input:focus { border-color: var(--texto); background: var(--tarjeta); }
+    .con-boton { position: relative; }
+    .con-boton input { padding-right: 92px !important; }
+    .con-boton button {
+      position: absolute; right: 6px; top: 6px; bottom: 6px; padding: 0 12px; border: 0; border-radius: 10px;
+      background: transparent; color: var(--suave); font-weight: 700; font-size: 14px;
+    }
+    .recordar { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--suave); }
+    .recordar input { width: 20px; height: 20px; accent-color: var(--tinta); margin: 0; }
+    .boton {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px;
+      border-radius: 16px; border: 0; font-size: 17px; font-weight: 800;
+      background: var(--lima); color: #111318;
+    }
+    .boton:disabled { opacity: .6; cursor: default; }
+    .boton.secundario { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); }
+    .candado { margin: 14px 4px 0; font-size: 14px; color: var(--suave); text-align: center; }
+    .girando { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: girar .8s linear infinite; flex: none; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .cargando { display: grid; justify-items: center; gap: 14px; padding: 48px 0 12px; color: var(--suave); text-align: center; }
+    .cargando .girando { width: 28px; height: 28px; border-width: 3px; color: var(--texto); }
+
+    /* Pie */
+    .pie { margin: 28px 4px 0; text-align: center; color: var(--suave); font-size: 14px; }
+    .pie-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .pie-botones .boton { min-height: 48px; font-size: 15px; }
+
+    /* Pestañas abajo */
+    .pestanas {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      background: var(--tarjeta); border-top: 1px solid var(--borde);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .pestanas div { max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .pestana {
+      border: 0; background: transparent; display: grid; justify-items: center; gap: 3px; padding: 6px 0 4px;
+      font-size: 12px; font-weight: 700; color: var(--suave);
+    }
+    .pestana .icono { width: 56px; height: 30px; border-radius: 999px; display: grid; place-items: center; transition: background .15s; }
+    .pestana svg { width: 22px; height: 22px; }
+    .pestana[aria-selected="true"] { color: var(--texto); }
+    .pestana[aria-selected="true"] .icono { background: var(--lima); color: #111318; }
+    @media (prefers-reduced-motion: reduce) { .girando { animation-duration: 2.4s; } .pestana .icono { transition: none; } }
+  </style>
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+  <nav class="pestanas" id="pestanas" hidden aria-label="Secciones">
+    <div role="tablist"></div>
+  </nav>
+  <script>
+    (function () {
+      'use strict';
+      var SUPABASE_URL = 'https://zzqgjokescjxbluhkxiz.supabase.co';
+      var CLAVE_PUBLICA = 'sb_publishable_WP0RToYw647gkXI0G3_Tlg_IAewQS1Z';
+      var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      var CLAVE_SESION = 'trazio_nube_sesion_v1';
+      var CLAVE_NEGOCIO = 'trazio_nube_negocio';
+      var MINUTOS_VIEJA = 30;
+      var AAD_DATOS = 'trazio-copia-v1';
+      var AAD_LLAVE = 'trazio-llave-v1';
+      var POR_PAGINA = 60;
+
+      var app = document.getElementById('app');
+      var nav = document.getElementById('pestanas');
+      var enc = new TextEncoder();
+
+      var estado = {
+        negocio: null,
+        sesion: null,       // { usuario, salt, iter, auth, kek } solo en memoria (y guardado si eligió recordar)
+        recordar: true,
+        copia: null,
+        meta: null,         // { creada, actualizada }
+        ultimaCarga: 0,
+        sinConexion: false,
+        cargando: false,
+        pestana: 'caja',
+        ventas: { buscar: '', limite: POR_PAGINA, abiertas: {} },
+        reparaciones: { buscar: '', filtro: 'taller', limite: POR_PAGINA, abiertas: {} },
+        stock: { buscar: '', filtro: 'todos', limite: POR_PAGINA }
+      };
+
+      // ---------- utilidades ----------
+      function el(tag, attrs, hijos) {
+        var nodo = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            var v = attrs[k];
+            if (v === null || v === undefined || v === false) return;
+            if (k === 'text') nodo.textContent = v;
+            else if (k === 'className') nodo.className = v;
+            else if (k === 'onclick') nodo.addEventListener('click', v);
+            else nodo.setAttribute(k, v === true ? '' : v);
+          });
+        }
+        (hijos || []).forEach(function (h) {
+          if (h === null || h === undefined || h === false) return;
+          nodo.appendChild(typeof h === 'string' ? document.createTextNode(h) : h);
+        });
+        return nodo;
+      }
+      function guardar(almacen, clave, valor) {
+        try {
+          if (valor === null) window[almacen].removeItem(clave);
+          else window[almacen].setItem(clave, JSON.stringify(valor));
+        } catch (e) { /* sin almacenamiento: se sigue igual */ }
+      }
+      function leer(almacen, clave) {
+        try { var t = window[almacen].getItem(clave); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+      }
+      function numero(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+      function plata(v) {
+        var n = numero(v);
+        var entero = Math.abs(n - Math.round(n)) < 0.005;
+        return (n < 0 ? '−$ ' : '$ ') + Math.abs(n).toLocaleString('es-AR', {
+          minimumFractionDigits: entero ? 0 : 2, maximumFractionDigits: entero ? 0 : 2
+        });
+      }
+      // Número grande de las tarjetas: se achica si es largo, para que no se corte en dos renglones.
+      function grande(texto, estilo) {
+        var t = String(texto);
+        return el('p', { className: 'grande' + (t.length >= 12 ? ' muy-largo' : t.length >= 10 ? ' largo' : ''), style: estilo || null, text: t });
+      }
+      // Fechas de la base: 'YYYY-MM-DD HH:MM:SS' en hora local. 'creada' y 'actualizada' vienen en ISO.
+      function fechaLocal(valor) {
+        if (!valor) return null;
+        var t = String(valor);
+        var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(t);
+        var d = m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0), +(m[6] || 0)) : new Date(t);
+        return isNaN(d.getTime()) ? null : d;
+      }
+      function dosDig(n) { return (n < 10 ? '0' : '') + n; }
+      function hora(d) { return dosDig(d.getHours()) + ':' + dosDig(d.getMinutes()); }
+      function diaCorto(d) { return dosDig(d.getDate()) + '/' + dosDig(d.getMonth() + 1); }
+      function claveDia(d) { return d.getFullYear() + '-' + dosDig(d.getMonth() + 1) + '-' + dosDig(d.getDate()); }
+      function diasAtras(d) {
+        var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+        var otro = new Date(d.getTime()); otro.setHours(0, 0, 0, 0);
+        return Math.round((hoy - otro) / 86400000);
+      }
+      var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      function nombreDia(d) {
+        var n = diasAtras(d);
+        if (n === 0) return 'Hoy';
+        if (n === 1) return 'Ayer';
+        var nombre = DIAS[d.getDay()];
+        nombre = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+        return nombre + ' ' + diaCorto(d);
+      }
+      function cuando(d) {
+        var n = diasAtras(d);
+        if (n === 0) return 'hoy ' + hora(d);
+        if (n === 1) return 'ayer ' + hora(d);
+        return diaCorto(d) + ' ' + hora(d);
+      }
+      function desdeLas(d) {
+        var n = diasAtras(d);
+        if (n === 0) return 'las ' + hora(d);
+        if (n === 1) return 'ayer a las ' + hora(d);
+        return 'el ' + diaCorto(d) + ' a las ' + hora(d);
+      }
+      function haceCuanto(d) {
+        var min = Math.floor((Date.now() - d.getTime()) / 60000);
+        if (min < 1) return 'recién';
+        if (min < 60) return 'hace ' + min + (min === 1 ? ' minuto' : ' minutos');
+        var horas = Math.floor(min / 60);
+        if (horas < 24) return 'hace ' + horas + (horas === 1 ? ' hora' : ' horas');
+        return 'el ' + diaCorto(d) + ' a las ' + hora(d);
+      }
+      function normalizar(t) {
+        return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      }
+      function coincide(buscar, partes) {
+        var palabras = normalizar(buscar).split(/\s+/).filter(Boolean);
+        if (!palabras.length) return true;
+        var texto = normalizar(partes.filter(function (p) { return p !== null && p !== undefined; }).join(' '));
+        return palabras.every(function (p) { return texto.indexOf(p) !== -1; });
+      }
+      var METODOS = {
+        efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia',
+        cuenta_corriente: 'Cuenta corriente', mixto: 'Mixto', debito: 'Débito', credito: 'Crédito'
+      };
+      function metodo(m) {
+        if (!m) return '';
+        if (METODOS[m]) return METODOS[m];
+        var t = String(m).replace(/_/g, ' ');
+        return t.charAt(0).toUpperCase() + t.slice(1);
+      }
+      var ESTADOS = {
+        pendiente: { nombre: 'Pendiente', color: 'ambar' },
+        en_reparacion: { nombre: 'En reparación', color: 'azul' },
+        terminada: { nombre: 'Terminada', color: 'verde' },
+        entregada: { nombre: 'Entregada', color: 'gris' }
+      };
+      function estadoReparacion(e) {
+        return ESTADOS[e] || { nombre: e ? String(e).replace(/_/g, ' ') : 'Sin estado', color: 'gris' };
+      }
+      function numeroWhatsapp(telefono) {
+        var d = String(telefono || '').replace(/\D/g, '');
+        if (!d) return null;
+        if (d.indexOf('549') === 0) return d;
+        if (d.indexOf('54') === 0) return '549' + d.slice(2);
+        if (d.charAt(0) === '0') d = d.slice(1);
+        if (d.length === 10) return '549' + d;
+        return null;
+      }
+
+      // ---------- iconos ----------
+      var ICONOS = {
+        caja: 'M3 8h15a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8Zm0 0V7a3 3 0 0 1 3-3h10M16 14h1.5',
+        ventas: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6M9 12h6M9 16h3',
+        reparaciones: 'M14.5 4.2a4.5 4.5 0 0 0-5.2 6L3.8 15.7a2 2 0 0 0 2.8 2.8l5.5-5.5a4.5 4.5 0 0 0 6-5.2l-2.7 2.7-2.4-.4-.4-2.4 2.7-2.7Z',
+        stock: 'M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Zm0 0 9 4.5 9-4.5M12 12v9',
+        whatsapp: 'M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z'
+      };
+      function icono(nombre) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        var p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', ICONOS[nombre]);
+        svg.appendChild(p);
+        return svg;
+      }
+
+      // ---------- cifrado (los mismos parámetros que server/services/copiaCrypto.js) ----------
+      function b64aBytes(b64) {
+        var s = atob(String(b64 || ''));
+        var u = new Uint8Array(s.length);
+        for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+        return u;
+      }
+      function bytesAb64(u) {
+        var s = '';
+        for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+        return btoa(s);
+      }
+      function bytesAhex(u) {
+        var s = '';
+        for (var i = 0; i < u.length; i++) s += (u[i] < 16 ? '0' : '') + u[i].toString(16);
+        return s;
+      }
+      function derivar(password, saltB64, iter) {
+        return crypto.subtle.importKey('raw', enc.encode(String(password).normalize('NFC')), 'PBKDF2', false, ['deriveBits'])
+          .then(function (base) {
+            return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64aBytes(saltB64), iterations: iter }, base, 512);
+          })
+          .then(function (bits) {
+            var u = new Uint8Array(bits);
+            return { kek: u.slice(0, 32), auth: u.slice(32, 64) };
+          });
+      }
+      function abrirAES(llave, b64, aad) {
+        var datos = b64aBytes(b64);
+        if (datos.length <= 28) return Promise.reject(new Error('ilegible'));
+        return crypto.subtle.importKey('raw', llave, 'AES-GCM', false, ['decrypt']).then(function (k) {
+          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: datos.slice(0, 12), additionalData: enc.encode(aad), tagLength: 128 }, k, datos.slice(12));
+        }).then(function (claro) { return new Uint8Array(claro); });
+      }
+      /* tiny-inflate 1.0.3, Devon Govett, licencia MIT: solo para celulares sin DecompressionStream. */
+      var tinyInflate=function(){var x={exports:{}},l=0,g=-3;function b(){this.table=new Uint16Array(16),this.trans=new Uint16Array(288)}function R(e,n){this.source=e,this.sourceIndex=0,this.tag=0,this.bitcount=0,this.dest=n,this.destLen=0,this.ltree=new b,this.dtree=new b}var I=new b,A=new b,v=new Uint8Array(30),_=new Uint16Array(30),k=new Uint8Array(30),U=new Uint16Array(30),E=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),y=new b,c=new Uint8Array(320);function L(e,n,r,a){var t,i;for(t=0;t<r;++t)e[t]=0;for(t=0;t<30-r;++t)e[t+r]=t/r|0;for(i=a,t=0;t<30;++t)n[t]=i,i+=1<<e[t]}function F(e,n){var r;for(r=0;r<7;++r)e.table[r]=0;for(e.table[7]=24,e.table[8]=152,e.table[9]=112,r=0;r<24;++r)e.trans[r]=256+r;for(r=0;r<144;++r)e.trans[24+r]=r;for(r=0;r<8;++r)e.trans[168+r]=280+r;for(r=0;r<112;++r)e.trans[176+r]=144+r;for(r=0;r<5;++r)n.table[r]=0;for(n.table[5]=32,r=0;r<32;++r)n.trans[r]=r}var p=new Uint16Array(16);function h(e,n,r,a){var t,i;for(t=0;t<16;++t)e.table[t]=0;for(t=0;t<a;++t)e.table[n[r+t]]++;for(e.table[0]=0,i=0,t=0;t<16;++t)p[t]=i,i+=e.table[t];for(t=0;t<a;++t)n[r+t]&&(e.trans[p[n[r+t]]++]=t)}function N(e){e.bitcount--||(e.tag=e.source[e.sourceIndex++],e.bitcount=7);var n=e.tag&1;return e.tag>>>=1,n}function u(e,n,r){if(!n)return r;for(;e.bitcount<24;)e.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var a=e.tag&65535>>>16-n;return e.tag>>>=n,e.bitcount-=n,a+r}function w(e,n){for(;e.bitcount<24;)e.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var r=0,a=0,t=0,i=e.tag;do a=2*a+(i&1),i>>>=1,++t,r+=n.table[t],a-=n.table[t];while(a>=0);return e.tag=i,e.bitcount-=t,n.trans[r+a]}function O(e,n,r){var a,t,i,o,s,f;for(a=u(e,5,257),t=u(e,5,1),i=u(e,4,4),o=0;o<19;++o)c[o]=0;for(o=0;o<i;++o){var q=u(e,3,0);c[E[o]]=q}for(h(y,c,0,19),s=0;s<a+t;){var D=w(e,y);switch(D){case 16:var z=c[s-1];for(f=u(e,2,3);f;--f)c[s++]=z;break;case 17:for(f=u(e,3,3);f;--f)c[s++]=0;break;case 18:for(f=u(e,7,11);f;--f)c[s++]=0;break;default:c[s++]=D;break}}h(n,c,0,a),h(r,c,a,t)}function T(e,n,r){for(;;){var a=w(e,n);if(a===256)return l;if(a<256)e.dest[e.destLen++]=a;else{var t,i,o,s;for(a-=257,t=u(e,v[a],_[a]),i=w(e,r),o=e.destLen-u(e,k[i],U[i]),s=o;s<o+t;++s)e.dest[e.destLen++]=e.dest[s]}}}function K(e){for(var n,r,a;e.bitcount>8;)e.sourceIndex--,e.bitcount-=8;if(n=e.source[e.sourceIndex+1],n=256*n+e.source[e.sourceIndex],r=e.source[e.sourceIndex+3],r=256*r+e.source[e.sourceIndex+2],n!==(~r&65535))return g;for(e.sourceIndex+=4,a=n;a;--a)e.dest[e.destLen++]=e.source[e.sourceIndex++];return e.bitcount=0,l}function j(e,n){var r=new R(e,n),a,t,i;do{switch(a=N(r),t=u(r,2,0),t){case 0:i=K(r);break;case 1:i=T(r,I,A);break;case 2:O(r,r.ltree,r.dtree),i=T(r,r.ltree,r.dtree);break;default:i=g}if(i!==l)throw new Error("Data error")}while(!a);return r.destLen<r.dest.length?typeof r.dest.slice=="function"?r.dest.slice(0,r.destLen):r.dest.subarray(0,r.destLen):r.dest}return F(I,A),L(v,_,4,3),L(k,U,2,1),v[28]=0,_[28]=258,x.exports=j,x.exports}();
+      function gunzipViejo(u) {
+        if (u[0] !== 0x1f || u[1] !== 0x8b || u[2] !== 8) throw new Error('ilegible');
+        var flags = u[3], p = 10;
+        if (flags & 4) p += 2 + (u[p] | (u[p + 1] << 8));
+        if (flags & 8) { while (u[p] !== 0) p++; p++; }
+        if (flags & 16) { while (u[p] !== 0) p++; p++; }
+        if (flags & 2) p += 2;
+        var n = u.length, tam = (u[n - 4] | (u[n - 3] << 8) | (u[n - 2] << 16) | (u[n - 1] << 24)) >>> 0;
+        var salida = tinyInflate(u.subarray(p, n - 8), new Uint8Array(tam));
+        return new TextDecoder('utf-8').decode(salida);
+      }
+      function gunzip(u) {
+        if (typeof DecompressionStream === 'function') {
+          var flujo = new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));
+          return new Response(flujo).text();
+        }
+        return Promise.resolve().then(function () { return gunzipViejo(u); });
+      }
+
+      // ---------- Supabase ----------
+      function rpc(funcion, cuerpo) {
+        var control = typeof AbortController === 'function' ? new AbortController() : null;
+        var reloj = control ? setTimeout(function () { control.abort(); }, 30000) : null;
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/' + funcion, {
+          method: 'POST',
+          headers: { 'apikey': CLAVE_PUBLICA, 'Content-Type': 'application/json' },
+          body: JSON.stringify(cuerpo),
+          cache: 'no-store',
+          signal: control ? control.signal : undefined
+        }).then(function (r) {
+          if (reloj) clearTimeout(reloj);
+          if (!r.ok) { var e = new Error('servidor'); e.servidor = true; throw e; }
+          return r.json();
+        }, function (e) {
+          if (reloj) clearTimeout(reloj);
+          var err = new Error('red'); err.red = true; throw err;
+        });
+      }
+      function falla(codigo, extra) { var e = new Error(codigo); e.codigo = codigo; e.extra = extra || {}; return e; }
+
+      // Baja la copia con la sesión: devuelve { copia, meta }.
+      function bajarCopia(sesion) {
+        return rpc('leer_copia', { p_negocio: estado.negocio, p_usuario: sesion.usuario, p_auth: sesion.auth })
+          .then(function (r) {
+            if (!r || typeof r !== 'object') throw falla('servidor');
+            if (r.error === 'bloqueado') throw falla('bloqueado', { hasta: r.hasta });
+            if (r.error === 'clave_incorrecta') throw falla('clave_incorrecta', { restantes: r.restantes });
+            if (r.error === 'sin_copia') throw falla('sin_copia');
+            if (r.error) throw falla('servidor');
+            if (Number(r.formato) !== 1) throw falla('formato');
+            return abrirAES(b64aBytes(sesion.kek), r.llave, AAD_LLAVE)
+              .catch(function () { throw falla('llave_vieja'); })
+              .then(function (llaveDatos) { return abrirAES(llaveDatos, r.datos, AAD_DATOS); })
+              .catch(function (e) { throw e.codigo ? e : falla('ilegible'); })
+              .then(gunzip)
+              .then(function (texto) {
+                var copia = JSON.parse(texto);
+                if (!copia || copia.formato !== 1) throw falla('formato');
+                return { copia: copia, meta: { creada: r.creada || copia.creada, actualizada: r.actualizada || r.creada || copia.creada } };
+              })
+              .catch(function (e) { throw e && e.codigo ? e : falla('ilegible'); });
+          });
+      }
+
+      function guardarSesion() {
+        if (!estado.sesion) return;
+        if (estado.recordar) {
+          guardar('localStorage', CLAVE_SESION, estado.sesion);
+          guardar('sessionStorage', CLAVE_SESION, null);
+        } else {
+          guardar('sessionStorage', CLAVE_SESION, estado.sesion);
+          guardar('localStorage', CLAVE_SESION, null);
+        }
+      }
+      function borrarSesion() {
+        estado.sesion = null;
+        estado.copia = null;
+        estado.meta = null;
+        guardar('localStorage', CLAVE_SESION, null);
+        guardar('sessionStorage', CLAVE_SESION, null);
+      }
+
+      function textoError(e, conGuardada) {
+        switch (e && e.codigo) {
+          case 'clave_incorrecta':
+            if (conGuardada) return 'Tu contraseña cambió o la copia se volvió a armar. Entrá de nuevo.';
+            var r = Number(e.extra.restantes);
+            if (r === 0) return 'Usuario o contraseña incorrectos. Por seguridad, los intentos quedan frenados 15 minutos.';
+            if (r === 1) return 'Usuario o contraseña incorrectos. Te queda 1 intento antes de que se frene un rato.';
+            if (r > 1 && r < 5) return 'Usuario o contraseña incorrectos. Te quedan ' + r + ' intentos antes de que se frene un rato.';
+            return 'Usuario o contraseña incorrectos.';
+          case 'bloqueado':
+            var d = e.extra.hasta ? new Date(e.extra.hasta) : null;
+            return 'Hubo muchos intentos con la contraseña mal. Probá de nuevo ' +
+              (d && !isNaN(d.getTime()) ? 'después de ' + desdeLas(d) : 'en 15 minutos') + '.';
+          case 'sin_copia':
+            return 'Todavía no hay ninguna copia de este comercio. Activala en Trazio, en Configuración → Copia en la nube, y esperá unos minutos.';
+          case 'llave_vieja':
+            return 'La copia se volvió a armar en la PC del local. Entrá de nuevo con tu contraseña.';
+          case 'formato':
+            return 'Esta copia es de una versión más nueva de Trazio. Cerrá y volvé a abrir esta página.';
+          case 'ilegible':
+            return 'No se pudo abrir la copia. Tocá "Actualizar ahora" en Trazio, en la PC del local, y volvé a probar.';
+          default:
+            if (e && e.red) return 'No hay conexión. Revisá que el celular tenga internet y volvé a probar.';
+            return 'No se pudo cargar la copia. Volvé a probar en un rato.';
+        }
+      }
+
+      // ---------- pantallas ----------
+      function limpiar(conPestanas) {
+        app.textContent = '';
+        app.className = conPestanas ? '' : 'sin-pestanas';
+        nav.hidden = !conPestanas;
+        window.scrollTo(0, 0);
+      }
+      function cabeceraSimple(titulo, bajada) {
+        return el('header', { className: 'cabecera' }, [
+          el('div', { className: 'cab-fila' }, [
+            el('span', { className: 'marca' }, [el('i'), 'Trazio']),
+            el('span', { className: 'sello', text: 'Copia en la nube' })
+          ]),
+          el('h1', { text: titulo }),
+          bajada ? el('p', { className: 'bajada', text: bajada }) : null
+        ]);
+      }
+
+      function mostrarSinLink() {
+        limpiar(false);
+        document.title = 'Trazio · Copia en la nube';
+        app.appendChild(cabeceraSimple('Falta el link de tu comercio'));
+        app.appendChild(el('section', { className: 'tarjeta' }, [
+          el('p', { style: 'margin:0', text: 'Abrí esta página con el link o el QR que aparece en Trazio, en Configuración → Copia en la nube.' })
+        ]));
+      }
+
+      function mostrarCargando(texto) {
+        limpiar(false);
+        app.appendChild(cabeceraSimple('Copia en la nube'));
+        app.appendChild(el('div', { className: 'cargando' }, [el('span', { className: 'girando' }), el('span', { text: texto })]));
+      }
+
+      function mostrarEntrar(mensaje, tipo, usuarioPrevio, reintentar) {
+        limpiar(false);
+        document.title = 'Trazio · Entrar';
+        app.appendChild(cabeceraSimple('Copia en la nube', 'Mirá ventas, caja, reparaciones y stock aunque la PC del local esté apagada.'));
+        if (mensaje) app.appendChild(el('p', { className: 'aviso' + (tipo ? ' ' + tipo : ''), role: 'alert', text: mensaje }));
+        if (reintentar) {
+          var otraVez = el('button', { type: 'button', className: 'boton secundario', style: 'margin-top:12px', text: 'Reintentar' });
+          otraVez.addEventListener('click', reintentar);
+          app.appendChild(otraVez);
+        }
+
+        var usuario = el('input', { type: 'text', id: 'usuario', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });
+        if (usuarioPrevio) usuario.value = usuarioPrevio;
+        var clave = el('input', { type: 'password', id: 'clave', name: 'password', autocomplete: 'current-password', required: true });
+        var mostrar = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Mostrar' });
+        mostrar.addEventListener('click', function () {
+          var ver = clave.type === 'password';
+          clave.type = ver ? 'text' : 'password';
+          mostrar.textContent = ver ? 'Ocultar' : 'Mostrar';
+          mostrar.setAttribute('aria-pressed', ver ? 'true' : 'false');
+        });
+        var recordar = el('input', { type: 'checkbox', id: 'recordar' });
+        recordar.checked = estado.recordar;
+        var boton = el('button', { type: 'submit', className: 'boton', text: 'Entrar' });
+
+        var form = el('form', { className: 'formulario', novalidate: true }, [
+          el('div', { className: 'campo' }, [el('label', { 'for': 'usuario', text: 'Usuario de dueño' }), usuario]),
+          el('div', { className: 'campo' }, [el('label', { 'for': 'clave', text: 'Contraseña' }), el('div', { className: 'con-boton' }, [clave, mostrar])]),
+          el('label', { className: 'recordar', 'for': 'recordar' }, [recordar, 'Recordarme en este celular']),
+          boton
+        ]);
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var u = usuario.value.trim().toLowerCase();
+          var p = clave.value;
+          if (!u) { usuario.focus(); return; }
+          if (!p) { clave.focus(); return; }
+          estado.recordar = recordar.checked;
+          boton.disabled = true;
+          boton.textContent = '';
+          boton.appendChild(el('span', { className: 'girando' }));
+          boton.appendChild(document.createTextNode('Abriendo la copia…'));
+          entrar(u, p);
+        });
+        app.appendChild(el('section', { className: 'tarjeta' }, [form]));
+        app.appendChild(el('p', { className: 'candado', text: 'La copia viaja cifrada: solo se abre con el usuario y la contraseña de un dueño. Es de solo lectura.' }));
+        setTimeout(function () { (usuario.value ? clave : usuario).focus(); }, 50);
+      }
+
+      function entrar(usuario, password) {
+        rpc('copia_sal', { p_negocio: estado.negocio, p_usuario: usuario })
+          .then(function (sal) {
+            if (!sal || !sal.salt || !sal.iter) throw falla('servidor');
+            return derivar(password, sal.salt, Number(sal.iter)).then(function (d) {
+              return { usuario: usuario, salt: sal.salt, iter: Number(sal.iter), auth: bytesAhex(d.auth), kek: bytesAb64(d.kek) };
+            });
+          })
+          .then(function (sesion) {
+            return bajarCopia(sesion).then(function (res) {
+              estado.sesion = sesion;
+              guardarSesion();
+              recibir(res);
+              mostrarCopia();
+            });
+          })
+          .catch(function (e) {
+            var tipo = e && (e.codigo === 'clave_incorrecta' || e.codigo === 'bloqueado') ? 'error' : (e && e.codigo === 'sin_copia' ? 'info' : '');
+            mostrarEntrar(textoError(e, false), tipo, usuario);
+          });
+      }
+
+      // Con una sesión guardada: primero se confirma que la sal sigue igual, para no gastar intentos.
+      function entrarConGuardada(sesion) {
+        mostrarCargando('Abriendo la copia…');
+        rpc('copia_sal', { p_negocio: estado.negocio, p_usuario: sesion.usuario })
+          .then(function (sal) {
+            if (!sal || sal.salt !== sesion.salt || Number(sal.iter) !== Number(sesion.iter)) throw falla('llave_vieja');
+            return bajarCopia(sesion);
+          })
+          .then(function (res) {
+            estado.sesion = sesion;
+            recibir(res);
+            mostrarCopia();
+          })
+          .catch(function (e) {
+            if (e && (e.red || e.servidor)) {
+              mostrarEntrar(textoError(e, true), '', sesion.usuario, iniciar);
+              return;
+            }
+            if (e && (e.codigo === 'clave_incorrecta' || e.codigo === 'llave_vieja')) borrarSesion();
+            mostrarEntrar(textoError(e, true), e && e.codigo === 'sin_copia' ? 'info' : '', sesion.usuario);
+          });
+      }
+
+      function recibir(res) {
+        estado.copia = res.copia;
+        estado.meta = res.meta;
+        estado.ultimaCarga = Date.now();
+        estado.sinConexion = false;
+      }
+
+      function actualizar(manual) {
+        if (!estado.sesion || estado.cargando) return;
+        estado.cargando = true;
+        if (manual) pintarBotonActualizar(true);
+        bajarCopia(estado.sesion)
+          .then(function (res) { recibir(res); estado.cargando = false; mostrarCopia(true); })
+          .catch(function (e) {
+            estado.cargando = false;
+            if (e && (e.red || e.servidor)) {
+              estado.sinConexion = true;
+              mostrarCopia(true);
+              return;
+            }
+            var usuario = estado.sesion.usuario;
+            if (e && (e.codigo === 'clave_incorrecta' || e.codigo === 'llave_vieja' || e.codigo === 'sin_copia')) borrarSesion();
+            mostrarEntrar(textoError(e, true), e && e.codigo === 'sin_copia' ? 'info' : '', usuario);
+          });
+      }
+
+      function salir() {
+        var usuario = estado.sesion ? estado.sesion.usuario : '';
+        borrarSesion();
+        mostrarEntrar('Saliste de la copia en este celular.', 'info', usuario);
+      }
+
+      // ---------- la copia ----------
+      var PESTANAS = [
+        { id: 'caja', nombre: 'Caja' },
+        { id: 'ventas', nombre: 'Ventas' },
+        { id: 'reparaciones', nombre: 'Reparaciones' },
+        { id: 'stock', nombre: 'Stock' }
+      ];
+      function pintarPestanas() {
+        var lista = nav.querySelector('div');
+        lista.textContent = '';
+        PESTANAS.forEach(function (p) {
+          var b = el('button', {
+            type: 'button', role: 'tab', className: 'pestana',
+            'aria-selected': estado.pestana === p.id ? 'true' : 'false'
+          }, [el('span', { className: 'icono' }, [icono(p.id)]), p.nombre]);
+          b.addEventListener('click', function () {
+            if (estado.pestana === p.id) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+            estado.pestana = p.id;
+            mostrarCopia();
+          });
+          lista.appendChild(b);
+        });
+      }
+
+      function lineaFrescura() {
+        var d = estado.meta && estado.meta.actualizada ? new Date(estado.meta.actualizada) : null;
+        if (!d || isNaN(d.getTime())) return { texto: 'Sin fecha de actualización', vieja: true, aviso: null };
+        var vieja = Date.now() - d.getTime() > MINUTOS_VIEJA * 60000;
+        return {
+          texto: 'Actualizado ' + haceCuanto(d),
+          vieja: vieja,
+          aviso: vieja ? 'La PC del local no actualiza la copia desde ' + desdeLas(d) + '. Puede estar apagada o sin internet.' : null
+        };
+      }
+      function pintarFrescura() {
+        var f = lineaFrescura();
+        var p = document.getElementById('frescura');
+        if (p) {
+          p.className = 'frescura' + (f.vieja ? ' vieja' : '');
+          p.lastChild.textContent = f.texto;
+        }
+        var a = document.getElementById('aviso-vieja');
+        if (a) { a.hidden = !f.aviso; a.textContent = f.aviso || ''; }
+      }
+
+      function mostrarCopia(mantenerScroll) {
+        var y = window.scrollY;
+        var c = estado.copia;
+        limpiar(true);
+        var nombre = (c.negocio && c.negocio.nombre) || 'Tu comercio';
+        document.title = nombre + ' · Trazio';
+        var f = lineaFrescura();
+        app.appendChild(el('header', { className: 'cabecera' }, [
+          el('div', { className: 'cab-fila' }, [
+            el('span', { className: 'marca' }, [el('i'), 'Trazio']),
+            el('span', { className: 'sello', text: 'Solo lectura' })
+          ]),
+          el('h1', { text: nombre }),
+          el('p', { className: 'frescura' + (f.vieja ? ' vieja' : ''), id: 'frescura' }, [el('span', { className: 'punto' }), el('span', { text: f.texto })])
+        ]));
+        var aviso = el('p', { className: 'aviso', id: 'aviso-vieja', role: 'status', text: f.aviso || '' });
+        aviso.hidden = !f.aviso;
+        app.appendChild(aviso);
+        if (estado.sinConexion) {
+          app.appendChild(el('p', { className: 'aviso info', text: 'No hay conexión: estás viendo lo último que se bajó.' }));
+        }
+
+        if (estado.pestana === 'caja') pintarCaja(c);
+        else if (estado.pestana === 'ventas') pintarVentas(c);
+        else if (estado.pestana === 'reparaciones') pintarReparaciones(c);
+        else pintarStock(c);
+
+        var botonActualizar = el('button', { type: 'button', className: 'boton secundario', id: 'actualizar', text: 'Actualizar' });
+        botonActualizar.addEventListener('click', function () { actualizar(true); });
+        var botonSalir = el('button', { type: 'button', className: 'boton secundario', text: 'Salir' });
+        botonSalir.addEventListener('click', salir);
+        var creada = estado.meta && estado.meta.creada ? new Date(estado.meta.creada) : null;
+        app.appendChild(el('footer', { className: 'pie' }, [
+          el('p', { style: 'margin:0', text: 'Es una copia para mirar. Para cargar o cambiar algo, usá Trazio en la PC del local.' }),
+          creada && !isNaN(creada.getTime()) ? el('p', { style: 'margin:6px 0 0', text: 'Datos armados ' + cuando(creada) + '.' }) : null,
+          el('div', { className: 'pie-botones' }, [botonActualizar, botonSalir])
+        ]));
+        pintarPestanas();
+        if (mantenerScroll) window.scrollTo(0, y);
+      }
+      function pintarBotonActualizar(cargando) {
+        var b = document.getElementById('actualizar');
+        if (!b) return;
+        b.disabled = cargando;
+        b.textContent = '';
+        if (cargando) { b.appendChild(el('span', { className: 'girando' })); b.appendChild(document.createTextNode('Actualizando…')); }
+        else b.textContent = 'Actualizar';
+      }
+
+      // ----- Caja -----
+      function pintarCaja(c) {
+        var caja = c.caja || {};
+        var actual = caja.abierta ? caja.actual : null;
+        if (actual) {
+          var r = actual.resumen || {};
+          var apertura = fechaLocal(actual.fecha_apertura);
+          app.appendChild(el('div', { className: 'titulo-seccion' }, [
+            'Caja abierta', el('span', { text: apertura ? 'desde ' + (diasAtras(apertura) === 0 ? 'las ' + hora(apertura) : 'el ' + diaCorto(apertura) + ' ' + hora(apertura)) : '' })
+          ]));
+          app.appendChild(el('div', { className: 'dos' }, [
+            el('div', { className: 'tarjeta destacada' }, [el('p', { className: 'etiqueta', text: 'Total general' }), grande(plata(r.total_general))]),
+            el('div', { className: 'tarjeta' }, [el('p', { className: 'etiqueta', text: 'Efectivo esperado' }), grande(plata(actual.efectivo_esperado))])
+          ]));
+          var filas = [
+            ['Efectivo', r.efectivo], ['Tarjeta', r.tarjeta], ['Transferencia', r.transferencia], ['Cuenta corriente', r.cuenta_corriente]
+          ].map(function (x) {
+            return el('li', { className: 'fila' + (numero(x[1]) === 0 ? ' cero' : '') }, [el('span', { text: x[0] }), el('strong', { text: plata(x[1]) })]);
+          });
+          filas.push(el('li', { className: 'fila total' }, [el('span', { text: 'Total general' }), el('strong', { text: plata(r.total_general) })]));
+          if (numero(r.cobros_reparaciones) !== 0) {
+            filas.push(el('li', { className: 'fila sub' }, [el('span', { text: 'De eso, cobros de reparaciones' }), el('strong', { text: plata(r.cobros_reparaciones) })]));
+          }
+          app.appendChild(el('section', { className: 'tarjeta' }, [el('ul', { className: 'filas' }, filas)]));
+
+          var retiros = Array.isArray(actual.retiros) ? actual.retiros : [];
+          var efectivo = [
+            el('li', { className: 'fila' }, [el('span', { text: 'Monto inicial' }), el('strong', { text: plata(actual.monto_inicial) })]),
+            el('li', { className: 'fila' }, [el('span', { text: 'Ventas y cobros en efectivo' }), el('strong', { text: plata(r.efectivo) })]),
+            el('li', { className: 'fila' + (numero(actual.total_retirado) === 0 ? ' cero' : '') }, [el('span', { text: 'Retiros' }), el('strong', { text: numero(actual.total_retirado) ? '− ' + plata(actual.total_retirado) : plata(0) })])
+          ];
+          retiros.forEach(function (rt) {
+            var d = fechaLocal(rt.fecha);
+            efectivo.push(el('li', { className: 'fila sub' }, [
+              el('span', { text: (d ? hora(d) + ' · ' : '') + (rt.motivo || 'Sin motivo') }),
+              el('strong', { text: plata(rt.monto) })
+            ]));
+          });
+          efectivo.push(el('li', { className: 'fila total' }, [el('span', { text: 'Efectivo esperado' }), el('strong', { text: plata(actual.efectivo_esperado) })]));
+          app.appendChild(el('div', { className: 'titulo-seccion', text: 'Efectivo' }));
+          app.appendChild(el('section', { className: 'tarjeta' }, [el('ul', { className: 'filas' }, efectivo)]));
+        } else {
+          app.appendChild(el('section', { className: 'tarjeta' }, [
+            el('p', { className: 'mediano', text: 'La caja está cerrada' }),
+            el('p', { className: 'nota', text: 'Cuando abran la caja en el local, acá vas a ver lo que se va cobrando.' })
+          ]));
+        }
+
+        var cierres = Array.isArray(caja.ultimas_cerradas) ? caja.ultimas_cerradas : [];
+        app.appendChild(el('div', { className: 'titulo-seccion' }, ['Últimos cierres', el('span', { text: cierres.length ? String(cierres.length) : '' })]));
+        if (!cierres.length) {
+          app.appendChild(el('p', { className: 'vacio', text: 'Todavía no hay cierres de caja.' }));
+          return;
+        }
+        app.appendChild(el('div', { className: 'lista' }, cierres.map(function (k) {
+          var cierre = fechaLocal(k.fecha_cierre);
+          var apertura = fechaLocal(k.fecha_apertura);
+          var dif = numero(k.diferencia_efectivo);
+          var chip = Math.abs(dif) < 0.005
+            ? el('span', { className: 'chip verde', text: 'Justo' })
+            : el('span', { className: 'chip ' + (dif > 0 ? 'verde' : 'rojo'), text: (dif > 0 ? 'Sobró ' : 'Faltó ') + plata(Math.abs(dif)) });
+          return el('div', { className: 'item' }, [
+            el('div', { className: 'item-fila' }, [
+              el('div', null, [
+                el('div', { className: 'item-titulo', text: cierre ? nombreDia(cierre) + ' · ' + hora(cierre) : 'Cierre' }),
+                el('div', { className: 'item-sub', text: apertura ? 'Abrió ' + cuando(apertura) : '' })
+              ]),
+              el('div', { className: 'item-monto' }, [plata(k.total_general)])
+            ]),
+            el('div', { className: 'item-fila', style: 'margin-top:8px;align-items:center' }, [
+              el('div', { className: 'item-sub', style: 'margin:0', text: 'Esperado ' + plata(k.efectivo_esperado) + ' · Contado ' + plata(k.efectivo_contado) }),
+              chip
+            ])
+          ]);
+        })));
+      }
+
+      // ----- Ventas -----
+      function buscador(lugar, placeholder, valor, alCambiar, filtros) {
+        var input = el('input', { type: 'search', placeholder: placeholder, 'aria-label': placeholder, autocomplete: 'off', enterkeyhint: 'search' });
+        input.value = valor;
+        var espera = null;
+        input.addEventListener('input', function () {
+          clearTimeout(espera);
+          espera = setTimeout(function () { alCambiar(input.value); }, 180);
+        });
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+        var caja = el('div', { className: 'buscador' }, [input, filtros || null]);
+        lugar.appendChild(caja);
+        return input;
+      }
+      function filtrosChips(opciones, actual, alElegir) {
+        return el('div', { className: 'filtros', role: 'group' }, opciones.map(function (o) {
+          var b = el('button', { type: 'button', className: 'filtro', 'aria-pressed': o.id === actual ? 'true' : 'false', text: o.nombre });
+          b.addEventListener('click', function () { alElegir(o.id); });
+          return b;
+        }));
+      }
+      function botonMas(quedan, alTocar) {
+        if (quedan <= 0) return null;
+        var b = el('button', { type: 'button', className: 'mas', text: 'Ver más (' + quedan + ')' });
+        b.addEventListener('click', alTocar);
+        return b;
+      }
+
+      function pintarVentas(c) {
+        var ventas = Array.isArray(c.ventas) ? c.ventas : [];
+        var hoy = 0, nHoy = 0, semana = 0, nSemana = 0;
+        ventas.forEach(function (v) {
+          if (v.anulada) return;
+          var d = fechaLocal(v.fecha);
+          if (!d) return;
+          var atras = diasAtras(d);
+          if (atras === 0) { hoy += numero(v.total); nHoy++; }
+          if (atras < 7) { semana += numero(v.total); nSemana++; }
+        });
+        app.appendChild(el('div', { className: 'dos' }, [
+          el('div', { className: 'tarjeta destacada' }, [
+            el('p', { className: 'etiqueta', text: 'Hoy' }), grande(plata(hoy)),
+            el('p', { className: 'nota', style: 'color:var(--tinta-suave)', text: nHoy + (nHoy === 1 ? ' venta' : ' ventas') })
+          ]),
+          el('div', { className: 'tarjeta' }, [
+            el('p', { className: 'etiqueta', text: 'Últimos 7 días' }), grande(plata(semana)),
+            el('p', { className: 'nota', text: nSemana + (nSemana === 1 ? ' venta' : ' ventas') })
+          ])
+        ]));
+
+        var lugar = el('div');
+        app.appendChild(lugar);
+        var s = estado.ventas;
+        buscador(lugar, 'Buscar cliente, producto o número', s.buscar, function (t) {
+          s.buscar = t; s.limite = POR_PAGINA; pintarLista();
+        });
+        var cont = el('div');
+        lugar.appendChild(cont);
+
+        function pintarLista() {
+          cont.textContent = '';
+          var lista = ventas.filter(function (v) {
+            return coincide(s.buscar, [v.numero, v.cliente, metodo(v.metodo_pago)].concat((v.items || []).map(function (i) { return i.nombre; })));
+          });
+          if (!lista.length) {
+            cont.appendChild(el('p', { className: 'vacio', text: ventas.length ? 'No hay ventas que coincidan con la búsqueda.' : 'No hay ventas en los últimos 60 días.' }));
+            return;
+          }
+          var visibles = lista.slice(0, s.limite);
+          var totalesDia = {};
+          lista.forEach(function (v) {
+            var d = fechaLocal(v.fecha); if (!d || v.anulada) return;
+            var k = claveDia(d); totalesDia[k] = (totalesDia[k] || 0) + numero(v.total);
+          });
+          var diaActual = null, grupo = null;
+          visibles.forEach(function (v) {
+            var d = fechaLocal(v.fecha);
+            var k = d ? claveDia(d) : 'sin-fecha';
+            if (k !== diaActual) {
+              diaActual = k;
+              cont.appendChild(el('div', { className: 'dia' }, [d ? nombreDia(d) : 'Sin fecha', el('span', { text: plata(totalesDia[k] || 0) })]));
+              grupo = el('div', { className: 'lista', style: 'margin-top:6px' });
+              cont.appendChild(grupo);
+            }
+            grupo.appendChild(tarjetaVenta(v, d));
+          });
+          var mas = botonMas(lista.length - visibles.length, function () { s.limite += POR_PAGINA; pintarLista(); });
+          if (mas) cont.appendChild(mas);
+        }
+        function tarjetaVenta(v, d) {
+          var clave = String(v.numero);
+          var abierta = !!s.abiertas[clave];
+          var items = Array.isArray(v.items) ? v.items : [];
+          var resumenItems = items.length === 1
+            ? (numero(items[0].cantidad) !== 1 ? numero(items[0].cantidad) + ' × ' : '') + (items[0].nombre || '')
+            : items.length + ' productos';
+          var b = el('button', { type: 'button', className: 'item' + (v.anulada ? ' anulada' : ''), 'aria-expanded': abierta ? 'true' : 'false' }, [
+            el('div', { className: 'item-fila' }, [
+              el('div', null, [
+                el('div', { className: 'item-titulo', text: (v.cliente || 'Consumidor final') }),
+                el('div', { className: 'item-sub', text: 'N° ' + (v.numero || '—') + (d ? ' · ' + hora(d) : '') + (items.length ? ' · ' + resumenItems : '') })
+              ]),
+              el('div', { className: 'item-monto' }, [plata(v.total), el('small', { text: v.anulada ? 'Anulada' : metodo(v.metodo_pago) })])
+            ]),
+            abierta && items.length ? el('div', { className: 'detalle' }, [el('ul', { className: 'filas' }, items.map(function (i) {
+              var cant = numero(i.cantidad);
+              return el('li', { className: 'fila' }, [
+                el('span', { text: (cant !== 1 ? cant + ' × ' : '') + (i.nombre || 'Producto') }),
+                el('strong', { text: plata(numero(i.precio) * cant) })
+              ]);
+            }))]) : null
+          ]);
+          b.addEventListener('click', function () {
+            s.abiertas[clave] = !s.abiertas[clave];
+            b.parentNode.replaceChild(tarjetaVenta(v, d), b);
+          });
+          return b;
+        }
+        pintarLista();
+      }
+
+      // ----- Reparaciones -----
+      function pintarReparaciones(c) {
+        var todas = Array.isArray(c.reparaciones) ? c.reparaciones : [];
+        var s = estado.reparaciones;
+        function enTaller(r) { return r.estado === 'pendiente' || r.estado === 'en_reparacion'; }
+        var nTaller = todas.filter(enTaller).length;
+        var nTerminadas = todas.filter(function (r) { return r.estado === 'terminada'; }).length;
+        var lugar = el('div');
+        app.appendChild(lugar);
+        var filtros = filtrosChips([
+          { id: 'taller', nombre: 'En el taller (' + nTaller + ')' },
+          { id: 'terminadas', nombre: 'Terminadas (' + nTerminadas + ')' },
+          { id: 'todas', nombre: 'Todas (' + todas.length + ')' }
+        ], s.filtro, function (id) { s.filtro = id; s.limite = POR_PAGINA; mostrarCopia(true); });
+        buscador(lugar, 'Buscar orden, cliente o equipo', s.buscar, function (t) {
+          s.buscar = t; s.limite = POR_PAGINA; pintarLista();
+        }, filtros);
+        var cont = el('div');
+        lugar.appendChild(cont);
+
+        function pintarLista() {
+          cont.textContent = '';
+          var lista = todas.filter(function (r) {
+            if (s.filtro === 'taller' && !enTaller(r)) return false;
+            if (s.filtro === 'terminadas' && r.estado !== 'terminada') return false;
+            return coincide(s.buscar, [r.numero_orden, r.cliente, r.equipo, r.telefono, r.problema]);
+          });
+          if (!lista.length) {
+            cont.appendChild(el('p', { className: 'vacio', text: todas.length ? 'No hay reparaciones que coincidan.' : 'No hay reparaciones en la copia.' }));
+            return;
+          }
+          var visibles = lista.slice(0, s.limite);
+          cont.appendChild(el('div', { className: 'lista' }, visibles.map(tarjetaReparacion)));
+          var mas = botonMas(lista.length - visibles.length, function () { s.limite += POR_PAGINA; pintarLista(); });
+          if (mas) cont.appendChild(mas);
+        }
+        function tarjetaReparacion(r) {
+          var clave = String(r.numero_orden);
+          var abierta = !!s.abiertas[clave];
+          var est = estadoReparacion(r.estado);
+          var ingreso = fechaLocal(r.fecha_ingreso);
+          var terminada = fechaLocal(r.fecha_terminada);
+          var total = numero(r.total), saldo = numero(r.saldo);
+          var montoTexto = total > 0 ? (saldo > 0 ? plata(saldo) : 'Pagada') : '';
+          var detalle = null;
+          if (abierta) {
+            var filas = [];
+            if (total > 0) {
+              filas.push(el('li', { className: 'fila' }, [el('span', { text: 'Total' }), el('strong', { text: plata(total) })]));
+              if (numero(r.sena)) filas.push(el('li', { className: 'fila' }, [el('span', { text: 'Seña' }), el('strong', { text: plata(r.sena) })]));
+              if (numero(r.cobrado)) filas.push(el('li', { className: 'fila' }, [el('span', { text: 'Cobrado' }), el('strong', { text: plata(r.cobrado) })]));
+              filas.push(el('li', { className: 'fila total' }, [el('span', { text: 'Saldo' }), el('strong', { text: plata(Math.max(saldo, 0)) })]));
+            } else {
+              filas.push(el('li', { className: 'fila cero' }, [el('span', { text: 'Todavía sin presupuesto' }), el('strong', { text: '' })]));
+            }
+            if (ingreso) filas.push(el('li', { className: 'fila' }, [el('span', { text: 'Ingresó' }), el('strong', { text: cuando(ingreso) })]));
+            if (terminada) filas.push(el('li', { className: 'fila' }, [el('span', { text: 'Terminada' }), el('strong', { text: cuando(terminada) })]));
+            var wa = numeroWhatsapp(r.telefono);
+            if (r.telefono) {
+              filas.push(el('li', { className: 'fila' }, [
+                el('span', { text: 'Teléfono' }),
+                wa ? el('a', { className: 'wa', href: 'https://wa.me/' + wa, target: '_blank', rel: 'noopener noreferrer', text: r.telefono })
+                   : el('strong', { text: r.telefono })
+              ]));
+            }
+            detalle = el('div', { className: 'detalle' }, [el('ul', { className: 'filas' }, filas)]);
+          }
+          var tarjeta = el('div', { className: 'item' + (abierta ? ' abierto' : ''), role: 'button', tabindex: '0', 'aria-expanded': abierta ? 'true' : 'false' }, [
+            el('div', { className: 'item-fila' }, [
+              el('div', null, [
+                el('div', { className: 'item-titulo', text: 'N° ' + (r.numero_orden || '—') + ' · ' + (r.cliente || 'Sin cliente') }),
+                el('div', { className: 'item-sub', text: r.equipo || '' })
+              ]),
+              el('span', { className: 'chip ' + est.color, text: est.nombre })
+            ]),
+            r.problema ? el('p', { className: 'problema', text: r.problema }) : null,
+            el('div', { className: 'item-fila', style: 'margin-top:8px;align-items:center' }, [
+              el('div', { className: 'item-sub', style: 'margin:0', text: ingreso ? 'Ingresó ' + (diasAtras(ingreso) === 0 ? 'hoy' : diasAtras(ingreso) === 1 ? 'ayer' : 'el ' + diaCorto(ingreso)) : '' }),
+              montoTexto ? el('div', { className: 'item-monto' }, [saldo > 0 ? el('small', { style: 'display:inline;margin-right:6px', text: 'Saldo' }) : null, montoTexto]) : null
+            ]),
+            detalle
+          ]);
+          function alternar(ev) {
+            if (ev.target && ev.target.closest && ev.target.closest('a')) return;
+            s.abiertas[clave] = !s.abiertas[clave];
+            tarjeta.parentNode.replaceChild(tarjetaReparacion(r), tarjeta);
+          }
+          tarjeta.addEventListener('click', alternar);
+          tarjeta.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternar(ev); } });
+          return tarjeta;
+        }
+        pintarLista();
+      }
+
+      // ----- Stock -----
+      function pintarStock(c) {
+        var productos = Array.isArray(c.productos) ? c.productos : [];
+        var s = estado.stock;
+        function sinStock(p) { return numero(p.stock) <= 0; }
+        function bajo(p) { return !sinStock(p) && numero(p.stock_minimo) > 0 && numero(p.stock) <= numero(p.stock_minimo); }
+        var nSin = productos.filter(sinStock).length;
+        var nBajo = productos.filter(bajo).length;
+        app.appendChild(el('div', { className: 'dos' }, [
+          el('div', { className: 'tarjeta' }, [el('p', { className: 'etiqueta', text: 'Productos' }), grande(productos.length.toLocaleString('es-AR'))]),
+          el('div', { className: 'tarjeta' }, [el('p', { className: 'etiqueta', text: 'Stock bajo o sin stock' }), grande((nBajo + nSin).toLocaleString('es-AR'), nBajo + nSin ? 'color:var(--rojo)' : null)])
+        ]));
+        var lugar = el('div');
+        app.appendChild(lugar);
+        var filtros = filtrosChips([
+          { id: 'todos', nombre: 'Todos' },
+          { id: 'bajo', nombre: 'Stock bajo (' + nBajo + ')' },
+          { id: 'sin', nombre: 'Sin stock (' + nSin + ')' }
+        ], s.filtro, function (id) { s.filtro = id; s.limite = POR_PAGINA; mostrarCopia(true); });
+        buscador(lugar, 'Buscar nombre, código o marca', s.buscar, function (t) {
+          s.buscar = t; s.limite = POR_PAGINA; pintarLista();
+        }, filtros);
+        var cont = el('div');
+        lugar.appendChild(cont);
+        function pintarLista() {
+          cont.textContent = '';
+          var lista = productos.filter(function (p) {
+            if (s.filtro === 'bajo' && !bajo(p)) return false;
+            if (s.filtro === 'sin' && !sinStock(p)) return false;
+            return coincide(s.buscar, [p.nombre, p.codigo, p.marca, p.categoria]);
+          });
+          if (!lista.length) {
+            cont.appendChild(el('p', { className: 'vacio', text: productos.length ? 'No hay productos que coincidan.' : 'No hay productos en la copia.' }));
+            return;
+          }
+          var visibles = lista.slice(0, s.limite);
+          cont.appendChild(el('div', { className: 'lista' }, visibles.map(function (p) {
+            var st = numero(p.stock);
+            var color = sinStock(p) ? 'rojo' : (bajo(p) ? 'ambar' : 'gris');
+            var sub = [p.marca, p.categoria, p.codigo].filter(Boolean).join(' · ');
+            return el('div', { className: 'item' }, [
+              el('div', { className: 'item-fila' }, [
+                el('div', null, [
+                  el('div', { className: 'item-titulo', text: p.nombre || 'Sin nombre' }),
+                  sub ? el('div', { className: 'item-sub', text: sub }) : null
+                ]),
+                el('div', { className: 'item-monto' }, [
+                  el('span', { className: 'chip ' + color, text: st.toLocaleString('es-AR') + (st === 1 ? ' unidad' : ' unidades') }),
+                  el('small', { style: 'margin-top:4px', text: plata(p.precio) })
+                ])
+              ])
+            ]);
+          })));
+          var mas = botonMas(lista.length - visibles.length, function () { s.limite += POR_PAGINA; pintarLista(); });
+          if (mas) cont.appendChild(mas);
+        }
+        pintarLista();
+      }
+
+      // ---------- arranque ----------
+      function leerNegocio() {
+        var id = String(location.hash || '').replace(/^#/, '').trim();
+        if (UUID.test(id)) { guardar('localStorage', CLAVE_NEGOCIO, id.toLowerCase()); return id.toLowerCase(); }
+        var guardado = leer('localStorage', CLAVE_NEGOCIO);
+        if (guardado && UUID.test(guardado)) {
+          try { history.replaceState(null, '', '#' + guardado); } catch (e) { /* nada */ }
+          return guardado;
+        }
+        return null;
+      }
+
+      function iniciar() {
+        estado.negocio = leerNegocio();
+        if (!estado.negocio) { mostrarSinLink(); return; }
+        if (!window.crypto || !crypto.subtle) {
+          limpiar(false);
+          app.appendChild(cabeceraSimple('Este navegador no sirve'));
+          app.appendChild(el('section', { className: 'tarjeta' }, [el('p', { style: 'margin:0', text: 'Abrí el link con Chrome o Safari actualizados.' })]));
+          return;
+        }
+        var guardada = leer('sessionStorage', CLAVE_SESION) || leer('localStorage', CLAVE_SESION);
+        if (leer('sessionStorage', CLAVE_SESION)) estado.recordar = false;
+        if (guardada && guardada.usuario && guardada.auth && guardada.kek && guardada.salt) entrarConGuardada(guardada);
+        else mostrarEntrar();
+      }
+
+      window.addEventListener('hashchange', function () {
+        var id = String(location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        if (UUID.test(id) && id !== estado.negocio) { borrarSesion(); iniciar(); }
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && estado.copia && Date.now() - estado.ultimaCarga > 60000) actualizar(false);
+      });
+      setInterval(function () {
+        if (!estado.copia) return;
+        pintarFrescura();
+        if (document.visibilityState === 'visible' && Date.now() - estado.ultimaCarga > 5 * 60000) actualizar(false);
+      }, 30000);
+
+      iniciar();
+    })();
+  </script>
+</body>
+</html>
